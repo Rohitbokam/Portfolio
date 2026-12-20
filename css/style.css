@@ -240,3 +240,71 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
 .trailer-lightbox-panel{width:min(86vw,1200px,calc(148vh - 40px));width:min(86vw,1200px,calc(148dvh - 40px));outline:none}
 .trailer-lightbox video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111623;border:1px solid #ffffff30;border-radius:12px;box-shadow:0 20px 70px #0008}
 @media (max-width:640px){.trailer-lightbox-panel{width:min(92vw,calc(148vh - 40px));width:min(92vw,calc(148dvh - 40px))}}
+
+/* Project walkthrough stays in one viewport while the reader scrolls its steps. */
+body{overflow-x:clip}
+.story-jump{align-self:flex-start;margin:-16px 0 22px;color:var(--mute);font-size:.88rem;text-decoration:underline;text-underline-offset:4px}
+.story-jump:hover,.story-open:hover{color:var(--ink)}
+.project-story{margin-top:clamp(54px,8vw,108px);min-width:0;border-top:1px solid var(--line);padding-top:clamp(26px,4vw,48px);scroll-margin-top:16px}
+.story-heading h3{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.08;margin:0 0 8px}
+.story-heading p{color:var(--mute);margin:0 0 22px}
+.story-chapter-meta{display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:.78rem;font-weight:600;letter-spacing:.035em;color:var(--mute)}
+.story-chapter-meta span+span{padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+.story-chapter h4{font-size:clamp(25px,3.4vw,44px);line-height:1.09;letter-spacing:-.04em;max-width:14ch;margin:15px 0 9px}
+.story-chapter p{font-size:.97rem;line-height:1.55;color:var(--mute);max-width:34ch;margin:0 0 12px}
+.story-open{padding:5px 0;font:600 .85rem Inter,system-ui,sans-serif;border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.story-preview,.story-progress{display:none}
+.story-art{position:relative;display:grid;place-items:center;min-width:0;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 50% 48%,var(--story-glow),transparent 70%),var(--bg2);border:1px solid var(--line);border-radius:24px}
+.story-coral{--story-glow:rgba(215,77,92,.25)}
+.story-violet{--story-glow:rgba(125,82,225,.27)}
+.story-blue{--story-glow:rgba(49,127,218,.23)}
+.story-frame{display:flex;align-items:center;justify-content:center;min-width:0;margin:0;overflow:hidden;background:#10141f;border:1px solid #ffffff47;box-shadow:0 16px 42px #0006}
+.story-frame img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.story-phone{height:calc(100% - 66px);aspect-ratio:9/20;border-radius:22px;padding:4px}
+.story-phone img{border-radius:17px}
+.story-window{max-width:90%;max-height:calc(100% - 68px);border-radius:12px;padding:4px}
+.story-window img{max-height:clamp(150px,51svh,390px);border-radius:8px}
+.story-screen-label{position:absolute;bottom:11px;left:10px;right:10px;text-align:center;font-weight:600;font-size:.74rem;color:var(--mute);pointer-events:none}
+.story-inline-art{height:290px;margin:14px 0 25px}
+.story-chapter:last-child .story-inline-art{margin-bottom:0}
+.story-enhanced .story-run{position:relative}
+.story-enhanced .story-run::after{content:"";display:block;height:clamp(590px,113svh,1080px)}
+.story-enhanced .story-pin{position:sticky;top:clamp(76px,10svh,104px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"copy preview" "steps preview";grid-template-rows:1fr 1fr;column-gap:clamp(18px,4vw,50px);align-items:center}
+.story-enhanced .story-chapters{display:grid;grid-area:copy;align-self:end}
+.story-enhanced .story-chapter{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .28s ease,transform .35s ease,visibility .35s;pointer-events:none}
+.story-enhanced .story-chapter.is-current{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.story-enhanced .story-inline-art{display:none}
+.story-enhanced .story-preview{grid-area:preview;position:relative;display:block;height:clamp(290px,62svh,484px);min-width:0}
+.story-preview .story-art{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .32s ease,visibility .32s}
+.story-preview .story-frame{transform:translateY(12px) scale(.97);transition:transform .38s cubic-bezier(.2,.7,.25,1)}
+.story-preview .story-art.is-current{visibility:visible;opacity:1}
+.story-preview .story-art.is-current .story-frame{transform:none}
+.story-enhanced .story-progress{grid-area:steps;display:flex;flex-direction:column;align-self:start;gap:9px;margin:23px 0 0;font-size:.73rem;color:var(--mute)}
+.story-progress>div{display:flex;flex-wrap:wrap;gap:6px}
+.story-progress button{display:grid;place-items:center;width:39px;height:36px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--bg2);color:var(--mute);font:600 .74rem Inter,system-ui,sans-serif;cursor:pointer}
+.story-progress button[aria-current="step"]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+@media (max-width:720px){
+ .story-jump{margin:0 0 17px}
+ .project-story{margin-top:52px}
+ .story-heading p{margin-bottom:17px;font-size:.88rem}
+ .story-enhanced .story-run::after{height:clamp(440px,100svh,700px)}
+ .story-enhanced .story-pin{top:72px;grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "preview" "steps";grid-template-rows:auto auto auto;row-gap:10px}
+ .story-chapter h4{margin:7px 0 4px;font-size:clamp(23px,6vw,32px);max-width:none}
+ .story-chapter p{font-size:.84rem;margin-bottom:3px;max-width:44ch;line-height:1.38}
+ .story-frame{border-radius:13px}
+ .story-phone img{border-radius:9px}
+ .story-phone{height:calc(100% - 45px)}
+ .story-enhanced .story-preview{height:clamp(190px,44svh,330px)}
+ .story-window img{max-height:clamp(122px,34svh,244px)}
+ .story-enhanced .story-progress{gap:7px;margin:0;flex-direction:row;align-items:center;justify-content:space-between}
+ .story-progress button{width:35px;height:32px}
+}
+@media (max-width:375px){
+ .story-enhanced .story-progress{flex-wrap:wrap;gap:4px}
+}
+@media (max-height:590px) and (orientation:landscape){
+ .story-enhanced .story-pin{top:64px;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"copy preview" "steps preview";grid-template-rows:1fr auto;column-gap:14px}
+ .story-enhanced .story-preview{height:clamp(176px,58svh,260px)}
+ .story-enhanced .story-progress{margin-top:8px}
+ .story-window img{max-height:calc(58svh - 65px)}
+}
