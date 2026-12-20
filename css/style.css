@@ -3,7 +3,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f2f4fa;--bg2:#e4e9f7;--ink:#10162b;--mute:#5a6483;--amber:#d9701a;--blue:#3256d6;--line:rgba(16,22,43,.12);--glass:rgba(242,244,250,.6)}}
 :root[data-theme="light"]{--bg:#f2f4fa;--bg2:#e4e9f7;--ink:#10162b;--mute:#5a6483;--amber:#d9701a;--blue:#3256d6;--line:rgba(16,22,43,.12);--glass:rgba(242,244,250,.6)}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav-offset,calc(78px + env(safe-area-inset-top,0px)))}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,system-ui,"Segoe UI",sans-serif;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:8px}
@@ -257,15 +257,6 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
 }
 @media (max-width:520px){.project-card-title{font-size:24px}}
 
-/* Consistent headings and two aligned tag columns within every skills card. */
-#skills .skills-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-#skills .skills-group{min-width:0;padding:20px;display:flex;flex-direction:column;align-items:stretch}
-#skills .skills-group h3{font-size:clamp(16px,2.2vw,20px);line-height:1.25;margin:0 0 12px}
-#skills .skill-tags{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
-#skills .skill-tags li{box-sizing:border-box;display:flex;align-items:center;color:var(--mute);min-width:0;min-height:36px;margin:0;padding:6px 9px;border-radius:10px;border:1px solid var(--line);font-size:.84rem;font-weight:500;line-height:1.25;overflow-wrap:break-word}
-@media (max-width:900px){#skills .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){#skills .skills-grid{grid-template-columns:minmax(0,1fr);gap:10px}#skills .skills-group{padding:15px}#skills .skills-group h3{margin-bottom:8px}}
-
 /* A static hero glow and a quiet active-tab tint. */
 :root{--hero-glow:rgba(69,116,235,.20);--nav-current:rgba(108,147,255,.17);--nav-current-edge:rgba(108,147,255,.27)}
 :root[data-theme="light"]{--hero-glow:rgba(69,116,235,.15);--nav-current:rgba(50,86,214,.10);--nav-current-edge:rgba(50,86,214,.18)}
@@ -274,3 +265,30 @@ main::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;pointer-even
 nav a.on{background:var(--nav-current);box-shadow:inset 0 0 0 1px var(--nav-current-edge);color:var(--ink)}
 @media (max-width:720px){main::before{height:min(68svh,550px);background:radial-gradient(ellipse 83% 57% at 40% 48%,var(--hero-glow),transparent 74%)}}
 @media (forced-colors:active){nav a.on{outline:1px solid Highlight;outline-offset:-1px}}
+
+/* The compact labels leave space for Home and the separate theme control. */
+nav .nav-short,nav .nav-home-icon{display:none}
+nav a{flex-shrink:0}
+@media (max-width:520px){
+ nav .hm{display:flex;justify-content:center}
+ nav .hm .nav-long,nav [href="#experience"] .nav-long,nav [href="#credentials"] .nav-long{display:none}
+ nav .nav-short,nav .nav-home-icon{display:inline-block}
+}
+
+/* Compact category cards, with simple labels instead of dense nested boxes. */
+#skills h2{margin-bottom:12px}
+.skills-lede{color:var(--mute);margin:0 0 clamp(21px,3vw,31px);max-width:44ch;font-size:clamp(.94rem,1.7vw,1.05rem);line-height:1.5}
+#skills .skills-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+#skills .skills-group{min-width:0;padding:20px;border-radius:21px;border:1px solid var(--line);background:radial-gradient(95% 108% at 0 0,color-mix(in srgb,var(--skill-accent) 11%,transparent),transparent 79%),color-mix(in srgb,var(--bg2) 53%,var(--bg));box-shadow:0 1px 2px #0000000f}
+.skills-blue{--skill-accent:#84a6ff;--skill-accent-light:#315ac6}
+.skills-violet{--skill-accent:#ba9df1;--skill-accent-light:#6441a4}
+.skills-sky{--skill-accent:#8dc4db;--skill-accent-light:#276780}
+:root[data-theme="light"] .skills-group{--skill-accent:var(--skill-accent-light)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .skills-group{--skill-accent:var(--skill-accent-light)}}
+.skill-group-title{display:flex;align-items:center;gap:10px;min-height:36px;margin:0 0 13px}
+#skills .skill-group-title h3{font-size:clamp(16px,2vw,20px);line-height:1.2;margin:0;letter-spacing:-.025em}
+.skill-group-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--skill-accent) 15%,var(--bg2));color:var(--skill-accent);border:1px solid color-mix(in srgb,var(--skill-accent) 24%,transparent)}
+#skills .skill-tags{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px 7px;list-style:none;padding:0;margin:0}
+#skills .skill-tags li{margin:0;min-width:0;max-width:100%;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-size:.8rem;line-height:1.3;overflow-wrap:anywhere}
+@media (max-width:900px){#skills .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){#skills .skills-grid{grid-template-columns:minmax(0,1fr);gap:9px}#skills .skills-group{padding:13px 14px;border-radius:17px}.skill-group-title{min-height:32px;margin-bottom:9px}.skill-group-icon{width:32px;height:32px}}

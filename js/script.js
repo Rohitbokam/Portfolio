@@ -51,13 +51,48 @@ const mod=(a,n)=>((a%n)+n)%n,cl=x=>Math.max(0,Math.min(1,x));
  if(!RM)requestAnimationFrame(loop)})();
 $$('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*80+'ms';io.observe(el)});
-const links=$$('nav a');
-function setActive(){const vh=innerHeight;let id='top';
- for(const k of ['top','about','skills','experience','projects','credentials','contact']){const s=document.getElementById(k);if(s&&s.getBoundingClientRect().top<=vh*.4)id=k}
- if(scrollY+vh>=document.documentElement.scrollHeight-4)id='contact';
- if(id==='skills')id='about';
- links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+id))}
-addEventListener('scroll',setActive,{passive:true});addEventListener('resize',setActive);setActive();
+function navSectionIndex(sectionTops, scrollTop, scrollHeight, viewport, navBottom) {
+  if (scrollTop <= 4) return 0;
+  if (scrollTop + viewport >= scrollHeight - 4) return sectionTops.length - 1;
+  const crossed = navBottom + 26;
+  let index = 0;
+  for (let i = 1; i < sectionTops.length; i++) {
+    if (sectionTops[i] <= crossed) index = i;
+  }
+  return index;
+}
+
+const nav = $('nav');
+const links = [...nav.querySelectorAll('a[href^="#"]')];
+const navTargets = links.map(link=>document.getElementById(link.hash.slice(1)));
+let navFrame = 0;
+let activeNav = -1;
+let navBottom = 64;
+function markSection() {
+  navFrame = 0;
+  const i = navSectionIndex(navTargets.map(s=>s?.getBoundingClientRect().top ?? Infinity),window.scrollY,document.documentElement.scrollHeight,window.innerHeight,navBottom);
+  if (i === activeNav) return;
+  activeNav = i;
+  links.forEach((link,n)=>{
+    link.classList.toggle('on',n===i);
+    if (n===i) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function queueNavUpdate() {
+  if (!navFrame) navFrame = requestAnimationFrame(markSection);
+}
+function measureNav() {
+  navBottom = nav.getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty('--nav-offset',Math.ceil(navBottom+14)+'px');
+  queueNavUpdate();
+}
+addEventListener('scroll',queueNavUpdate,{passive:true});
+addEventListener('resize',measureNav,{passive:true});
+addEventListener('hashchange',queueNavUpdate);
+addEventListener('load',measureNav,{once:true});
+if ('ResizeObserver' in window) new ResizeObserver(measureNav).observe(nav);
+measureNav();
 
 /* bottom sheet: spring 0.8 / 0.3, interruptible, 1:1 drag, rubber-band up */
 const sh=$('#sheet'),gh=$('.gh'),vl=$('#veil');let open=false,dragging=false,H0=()=>sh.offsetHeight*1.1;
