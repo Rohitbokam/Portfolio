@@ -62,13 +62,12 @@ sp.x=H0();sh.style.transform=`translateY(${H0()}px)`;
 let returnFocus=null;
 function projectVideo(p) {
   if (!p.v) return '';
-  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-stage"><video autoplay muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-replay type="button" aria-label="Replay trailer">Replay</button><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div><div class="trailer-quality"><span>4K UHD</span></div></section>`;
+  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div><div class="trailer-quality"><span>4K UHD</span></div></section>`;
 }
 function startTrailer() {
   const stage = sh.querySelector('.trailer-stage');
   if (!stage) return;
   const trailer = stage.querySelector('video');
-  const replay = stage.querySelector('[data-trailer-replay]');
   const sound = stage.querySelector('[data-trailer-sound]');
   const update = () => {
     sound.textContent = trailer.muted ? 'Sound on' : 'Mute';
@@ -78,13 +77,15 @@ function startTrailer() {
     stage.classList.add('needs-play');
     update();
   });
-  trailer.addEventListener('click', () => stage.classList.toggle('show-controls'));
-  trailer.addEventListener('volumechange', update);
-  replay.addEventListener('click', () => {
-    trailer.currentTime = 0;
-    start();
+  trailer.addEventListener('click', () => {
+    stage.classList.toggle('show-controls');
+    if (trailer.paused) start();
   });
-  sound.addEventListener('click', () => {trailer.muted = !trailer.muted;});
+  trailer.addEventListener('volumechange', update);
+  sound.addEventListener('click', () => {
+    trailer.muted = !trailer.muted;
+    if (trailer.paused) start();
+  });
   trailer.muted = true;
   update();
   start();
