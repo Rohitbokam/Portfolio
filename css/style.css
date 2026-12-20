@@ -265,3 +265,12 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
 #skills .skill-tags li{box-sizing:border-box;display:flex;align-items:center;color:var(--mute);min-width:0;min-height:36px;margin:0;padding:6px 9px;border-radius:10px;border:1px solid var(--line);font-size:.84rem;font-weight:500;line-height:1.25;overflow-wrap:break-word}
 @media (max-width:900px){#skills .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){#skills .skills-grid{grid-template-columns:minmax(0,1fr);gap:10px}#skills .skills-group{padding:15px}#skills .skills-group h3{margin-bottom:8px}}
+
+/* A static hero glow and a quiet active-tab tint. */
+:root{--hero-glow:rgba(69,116,235,.20);--nav-current:rgba(108,147,255,.17);--nav-current-edge:rgba(108,147,255,.27)}
+:root[data-theme="light"]{--hero-glow:rgba(69,116,235,.15);--nav-current:rgba(50,86,214,.10);--nav-current-edge:rgba(50,86,214,.18)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--hero-glow:rgba(69,116,235,.15);--nav-current:rgba(50,86,214,.10);--nav-current-edge:rgba(50,86,214,.18)}}
+main::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none;height:min(76svh,670px);background:radial-gradient(ellipse 56% 54% at 37% 49%,var(--hero-glow),transparent 74%)}
+nav a.on{background:var(--nav-current);box-shadow:inset 0 0 0 1px var(--nav-current-edge);color:var(--ink)}
+@media (max-width:720px){main::before{height:min(68svh,550px);background:radial-gradient(ellipse 83% 57% at 40% 48%,var(--hero-glow),transparent 74%)}}
+@media (forced-colors:active){nav a.on{outline:1px solid Highlight;outline-offset:-1px}}
