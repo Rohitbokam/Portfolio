@@ -60,9 +60,67 @@ const sh=$('#sheet'),gh=$('.gh'),vl=$('#veil');let open=false,dragging=false,H0=
 const sp=Spring(.8,.3,1e4,y=>{sh.style.transform=`translateY(${y}px)`;const o=Math.max(0,Math.min(1,1-y/(sh.offsetHeight||1)));vl.style.opacity=o;vl.style.pointerEvents=o>.05&&open?'auto':'none'});
 sp.x=H0();sh.style.transform=`translateY(${H0()}px)`;
 let returnFocus=null;
+let expandedTrailer=null;
 function projectVideo(p) {
   if (!p.v) return '';
-  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div><div class="trailer-quality"><span>4K UHD</span></div></section>`;
+  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div></div><div class="trailer-quality"><span>4K UHD</span><button class="trailer-enlarge" data-trailer-enlarge type="button" aria-label="Enlarge trailer"><span class="enlarge-desktop">Double-click to enlarge</span><span class="enlarge-touch">Double-tap to enlarge</span></button></div></section>`;
+}
+function wireTrailerExpansion(stage, trailer, start) {
+  const holder = stage.parentElement;
+  const hint = holder.parentElement.querySelector('[data-trailer-enlarge]');
+  const moveStage = destination => {
+    const time = trailer.currentTime;
+    const wasPlaying = !trailer.paused;
+    if (typeof destination.moveBefore === 'function') {
+      try { destination.moveBefore(stage, null); return; } catch {}
+    }
+    destination.appendChild(stage);
+    if (Math.abs(trailer.currentTime - time) > .05) {
+      try { trailer.currentTime = time; } catch {}
+    }
+    if (wasPlaying) start();
+  };
+  const openPreview = () => {
+    if (expandedTrailer?.open) return;
+    const dialog = document.createElement('dialog');
+    if (typeof dialog.showModal !== 'function') return;
+    dialog.className = 'trailer-lightbox';
+    dialog.setAttribute('aria-label', 'Enlarged app trailer');
+    const panel = document.createElement('div');
+    panel.className = 'trailer-lightbox-panel';
+    panel.tabIndex = -1;
+    dialog.appendChild(panel);
+    document.body.appendChild(dialog);
+    try { dialog.showModal(); } catch { dialog.remove(); return; }
+    expandedTrailer = dialog;
+    moveStage(panel);
+    panel.focus({preventScroll:true});
+    if (trailer.paused) start();
+    const closePreview = () => {
+      if (expandedTrailer !== dialog) return;
+      expandedTrailer = null;
+      if (dialog.open) dialog.close();
+      moveStage(holder);
+      dialog.remove();
+      hint.focus({preventScroll:true});
+    };
+    dialog.addEventListener('click', e => {if (e.target === dialog) closePreview();});
+    dialog.addEventListener('cancel', e => {e.preventDefault(); closePreview();});
+    dialog.addEventListener('close', closePreview);
+  };
+  hint.addEventListener('click', openPreview);
+  trailer.addEventListener('dblclick', e => {e.preventDefault(); openPreview();});
+  let tap = null;
+  trailer.addEventListener('pointercancel', () => {tap = null;});
+  trailer.addEventListener('pointerup', e => {
+    if (e.pointerType !== 'touch') return;
+    if (tap && e.timeStamp - tap.time < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30) {
+      tap = null;
+      openPreview();
+    } else {
+      tap = {time:e.timeStamp,x:e.clientX,y:e.clientY};
+    }
+  });
 }
 function startTrailer() {
   const stage = sh.querySelector('.trailer-stage');
@@ -88,6 +146,7 @@ function startTrailer() {
   });
   trailer.muted = true;
   update();
+  wireTrailerExpansion(stage, trailer, start);
   start();
 }
 function projectGallery(p) {
@@ -137,7 +196,7 @@ function enableGallery() {
 function show(i){const p=P[i];returnFocus=document.activeElement;$('#sbody').innerHTML=`<span class="tag a">${p.k}</span><h3>${p.t}</h3><p>${p.d}</p>${projectVideo(p)}${p.m?`<div class="mt">${p.m.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`:''}${p.b?`<ul class="bl">${p.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p>${p.w?`<b>${p.w}</b><br>`:''}${p.g}</p><div class="project-links">${p.live?`<a class="btn press" href="${p.live}" target="_blank" rel="noopener">${p.liveText}</a>`:''}${p.u?`<a class="btn g press" href="${p.u}" target="_blank" rel="noopener">View on GitHub</a>`:''}</div>${p.test?`<p class="project-note">${p.test}</p>`:''}${projectGallery(p)}${p.note?`<p class="project-note">${p.note}</p>`:''}`;open=true;sh.inert=false;sh.scrollTop=0;enableGallery();sp.to(0);$('.x').focus({preventScroll:true});startTrailer()}
 function hide(v){sh.querySelector('video')?.pause();open=false;sh.inert=true;sp.to(H0(),v);if(returnFocus instanceof HTMLElement)returnFocus.focus({preventScroll:true})}
 $$('.card').forEach(c=>c.addEventListener('click',()=>show(+c.dataset.p)));
-vl.addEventListener('click',()=>hide());addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();return}if(e.key==='Tab'){const xs=[...sh.querySelectorAll('a[href],button:not([disabled])')],f=xs[0],l=xs.at(-1);if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}});
+vl.addEventListener('click',()=>hide());addEventListener('keydown',e=>{if(!open||expandedTrailer?.open)return;if(e.key==='Escape'){e.preventDefault();hide();return}if(e.key==='Tab'){const xs=[...sh.querySelectorAll('a[href],button:not([disabled])')],f=xs[0],l=xs.at(-1);if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}});
 let sy,sv,st,ly,lt;
 gh.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;dragging=true;gh.setPointerCapture(e.pointerId);sp.stop();sy=e.clientY-sp.x;ly=e.clientY;lt=e.timeStamp;sv=0});
 gh.addEventListener('pointermove',e=>{if(!dragging)return;let y=e.clientY-sy;if(y<0){const d=-y;y=-(1-1/(d*.55/300+1))*300}

@@ -227,3 +227,16 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
  .ty u{animation:none}
  html{scroll-behavior:auto}
 }
+
+/* Enlarge the existing player in a dimmed, blurred overlay. */
+.trailer-inline{aspect-ratio:16/9}
+.trailer-stage video{touch-action:manipulation}
+.trailer-quality .trailer-enlarge{display:inline-block;padding:6px 0;background:none;border:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.enlarge-touch{display:none}
+@media (pointer:coarse){.enlarge-desktop{display:none}.enlarge-touch{display:inline}}
+.trailer-lightbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;background:transparent;border:0;overflow:hidden;color:var(--ink)}
+.trailer-lightbox[open]{display:grid;place-items:center}
+.trailer-lightbox::backdrop{background:rgba(8,10,16,.64);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.trailer-lightbox-panel{width:min(86vw,1200px,calc(148vh - 40px));width:min(86vw,1200px,calc(148dvh - 40px));outline:none}
+.trailer-lightbox video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111623;border:1px solid #ffffff30;border-radius:12px;box-shadow:0 20px 70px #0008}
+@media (max-width:640px){.trailer-lightbox-panel{width:min(92vw,calc(148vh - 40px));width:min(92vw,calc(148dvh - 40px))}}
