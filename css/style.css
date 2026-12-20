@@ -135,7 +135,6 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
 @media(max-width:360px){.demo-grid.portrait{grid-template-columns:1fr}}
 .project-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111623;border:1px solid var(--line);border-radius:12px}
 .trailer-quality{display:flex;align-items:center;gap:14px;margin:10px 0 0;font-size:.8rem;color:var(--mute)}
-.trailer-quality a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 
 /* Explicit theme choices update native controls as well as the page. */
 :root{color-scheme:dark}
@@ -231,7 +230,6 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
 /* Enlarge the existing player in a dimmed, blurred overlay. */
 .trailer-inline{aspect-ratio:16/9}
 .trailer-stage video{touch-action:manipulation}
-.trailer-quality .trailer-enlarge{display:inline-block;padding:6px 0;background:none;border:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .enlarge-touch{display:none}
 @media (pointer:coarse){.enlarge-desktop{display:none}.enlarge-touch{display:inline}}
 .trailer-lightbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;background:transparent;border:0;overflow:hidden;color:var(--ink)}
@@ -292,3 +290,9 @@ nav a{flex-shrink:0}
 #skills .skill-tags li{margin:0;min-width:0;max-width:100%;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-size:.8rem;line-height:1.3;overflow-wrap:anywhere}
 @media (max-width:900px){#skills .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:540px){#skills .skills-grid{grid-template-columns:minmax(0,1fr);gap:9px}#skills .skills-group{padding:13px 14px;border-radius:17px}.skill-group-title{min-height:32px;margin-bottom:9px}.skill-group-icon{width:32px;height:32px}}
+
+/* The hint is text only; the gesture belongs to the video. */
+#app-trailer-enlarge-instructions{text-decoration:none}
+.trailer-inline video{cursor:zoom-in}
+.trailer-lightbox video{cursor:zoom-out}
+.trailer-keyboard-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

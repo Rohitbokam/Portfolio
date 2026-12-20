@@ -102,11 +102,13 @@ let returnFocus=null;
 let expandedTrailer=null;
 function projectVideo(p) {
   if (!p.v) return '';
-  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div></div><div class="trailer-quality"><button class="trailer-enlarge" data-trailer-enlarge type="button" aria-label="Enlarge trailer"><span class="enlarge-desktop">Double-click to enlarge</span><span class="enlarge-touch">Double-tap to enlarge</span></button></div></section>`;
+  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" aria-describedby="app-trailer-enlarge-instructions" tabindex="0" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div></div><div class="trailer-quality"><span id="app-trailer-enlarge-instructions"><span class="enlarge-desktop">Double-click the video to enlarge or close.</span><span class="enlarge-touch">Double-tap the video to enlarge or close.</span><span class="trailer-keyboard-hint"> Press Enter or Space to toggle.</span></span></div></section>`;
 }
 function wireTrailerExpansion(stage, trailer, start) {
   const holder = stage.parentElement;
-  const hint = holder.parentElement.querySelector('[data-trailer-enlarge]');
+  let closeCurrent = null;
+  let tap = null;
+  let lastTouchToggle = -Infinity;
   const moveStage = destination => {
     const time = trailer.currentTime;
     const wasPlaying = !trailer.paused;
@@ -119,7 +121,8 @@ function wireTrailerExpansion(stage, trailer, start) {
     }
     if (wasPlaying) start();
   };
-  const openPreview = () => {
+  const togglePreview = (viaKeyboard=false) => {
+    if (closeCurrent) {closeCurrent(viaKeyboard); return;}
     if (expandedTrailer?.open) return;
     const dialog = document.createElement('dialog');
     if (typeof dialog.showModal !== 'function') return;
@@ -133,29 +136,41 @@ function wireTrailerExpansion(stage, trailer, start) {
     try { dialog.showModal(); } catch { dialog.remove(); return; }
     expandedTrailer = dialog;
     moveStage(panel);
-    panel.focus({preventScroll:true});
+    (viaKeyboard ? trailer : panel).focus({preventScroll:true});
     if (trailer.paused) start();
-    const closePreview = () => {
+    const closePreview = (restoreKeyboardFocus=false) => {
       if (expandedTrailer !== dialog) return;
       expandedTrailer = null;
+      closeCurrent = null;
       if (dialog.open) dialog.close();
       moveStage(holder);
       dialog.remove();
-      hint.focus({preventScroll:true});
+      if (restoreKeyboardFocus) trailer.focus({preventScroll:true});
     };
-    dialog.addEventListener('click', e => {if (e.target === dialog) closePreview();});
-    dialog.addEventListener('cancel', e => {e.preventDefault(); closePreview();});
-    dialog.addEventListener('close', closePreview);
+    closeCurrent = closePreview;
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog && performance.now() - lastTouchToggle > 300) closePreview();
+    });
+    dialog.addEventListener('cancel', e => {e.preventDefault(); closePreview(true);});
+    dialog.addEventListener('close', () => closePreview());
   };
-  hint.addEventListener('click', openPreview);
-  trailer.addEventListener('dblclick', e => {e.preventDefault(); openPreview();});
-  let tap = null;
+  trailer.addEventListener('dblclick', e => {
+    if (e.sourceCapabilities?.firesTouchEvents || performance.now() - lastTouchToggle < 400) return;
+    e.preventDefault();
+    togglePreview();
+  });
+  trailer.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!e.repeat) togglePreview(true);
+  });
   trailer.addEventListener('pointercancel', () => {tap = null;});
   trailer.addEventListener('pointerup', e => {
     if (e.pointerType !== 'touch') return;
     if (tap && e.timeStamp - tap.time < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30) {
       tap = null;
-      openPreview();
+      lastTouchToggle = performance.now();
+      togglePreview();
     } else {
       tap = {time:e.timeStamp,x:e.clientX,y:e.clientY};
     }
