@@ -256,3 +256,12 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
   .project-card-stack{margin:0;align-self:start}
 }
 @media (max-width:520px){.project-card-title{font-size:24px}}
+
+/* Consistent headings and two aligned tag columns within every skills card. */
+#skills .skills-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+#skills .skills-group{min-width:0;padding:20px;display:flex;flex-direction:column;align-items:stretch}
+#skills .skills-group h3{font-size:clamp(16px,2.2vw,20px);line-height:1.25;margin:0 0 12px}
+#skills .skill-tags{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
+#skills .skill-tags li{box-sizing:border-box;display:flex;align-items:center;color:var(--mute);min-width:0;min-height:36px;margin:0;padding:6px 9px;border-radius:10px;border:1px solid var(--line);font-size:.84rem;font-weight:500;line-height:1.25;overflow-wrap:break-word}
+@media (max-width:900px){#skills .skills-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){#skills .skills-grid{grid-template-columns:minmax(0,1fr);gap:10px}#skills .skills-group{padding:15px}#skills .skills-group h3{margin-bottom:8px}}
