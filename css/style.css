@@ -175,3 +175,11 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
  .swipe-gallery.portrait figure{flex-basis:min(72%,240px)}
  .demo-grid.portrait:not(.swipe-gallery){grid-template-columns:1fr}
 }
+
+/* Keep the trailers clean, with playback controls on interaction only. */
+.trailer-stage{position:relative;border-radius:12px}
+.trailer-controls{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity 120ms linear}
+.trailer-controls button{min-height:44px;padding:6px 12px;border:1px solid #ffffff50;border-radius:999px;background:#0c0e13ee;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.trailer-stage:focus-within .trailer-controls,.trailer-stage.show-controls .trailer-controls,.trailer-stage.needs-play .trailer-controls{opacity:1;pointer-events:auto}
+@media (hover:hover){.trailer-stage:hover .trailer-controls{opacity:1;pointer-events:auto}}
+@media (prefers-reduced-motion:reduce){.trailer-controls{transition:none}}
