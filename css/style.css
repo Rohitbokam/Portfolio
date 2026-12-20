@@ -288,8 +288,7 @@ nav a{flex-shrink:0}
 
 /* The hint is text only; the gesture belongs to the video. */
 #app-trailer-enlarge-instructions{text-decoration:none}
-.trailer-inline video{cursor:zoom-in}
-.trailer-lightbox video{cursor:zoom-out}
+.trailer-stage video{cursor:default}
 .trailer-keyboard-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* More room between mobile sections, without changing desktop. */

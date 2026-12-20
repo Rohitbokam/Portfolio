@@ -102,13 +102,11 @@ let returnFocus=null;
 let expandedTrailer=null;
 function projectVideo(p) {
   if (!p.v) return '';
-  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" aria-describedby="app-trailer-enlarge-instructions" tabindex="0" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound data-muted="true" type="button" aria-label="Unmute trailer" title="Unmute trailer"><svg class="trailer-muted-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm6 5 4 4m0-4-4 4"/></svg><svg class="trailer-sound-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div></div></div><div class="trailer-quality"><span id="app-trailer-enlarge-instructions"><span class="enlarge-desktop">Double-click the video to enlarge or close.</span><span class="enlarge-touch">Double-tap the video to enlarge or close.</span><span class="trailer-keyboard-hint"> Press Enter or Space to toggle.</span></span></div></section>`;
+  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" aria-describedby="app-trailer-enlarge-instructions" tabindex="0" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound data-muted="true" type="button" aria-label="Unmute trailer" title="Unmute trailer"><svg class="trailer-muted-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm6 5 4 4m0-4-4 4"/></svg><svg class="trailer-sound-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div></div></div><div class="trailer-quality"><span id="app-trailer-enlarge-instructions"><span class="enlarge-desktop">Click the video to enlarge or close.</span><span class="enlarge-touch">Tap the video to enlarge or close.</span><span class="trailer-keyboard-hint"> Press Enter or Space to toggle.</span></span></div></section>`;
 }
 function wireTrailerExpansion(stage, trailer, start) {
   const holder = stage.parentElement;
   let closeCurrent = null;
-  let tap = null;
-  let lastTouchToggle = -Infinity;
   const moveStage = destination => {
     const time = trailer.currentTime;
     const wasPlaying = !trailer.paused;
@@ -149,31 +147,16 @@ function wireTrailerExpansion(stage, trailer, start) {
     };
     closeCurrent = closePreview;
     dialog.addEventListener('click', e => {
-      if (e.target === dialog && performance.now() - lastTouchToggle > 300) closePreview();
+      if (e.target === dialog) closePreview();
     });
     dialog.addEventListener('cancel', e => {e.preventDefault(); closePreview(true);});
     dialog.addEventListener('close', () => closePreview());
   };
-  trailer.addEventListener('dblclick', e => {
-    if (e.sourceCapabilities?.firesTouchEvents || performance.now() - lastTouchToggle < 400) return;
-    e.preventDefault();
-    togglePreview();
-  });
+  trailer.addEventListener('click', () => togglePreview());
   trailer.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     if (!e.repeat) togglePreview(true);
-  });
-  trailer.addEventListener('pointercancel', () => {tap = null;});
-  trailer.addEventListener('pointerup', e => {
-    if (e.pointerType !== 'touch') return;
-    if (tap && e.timeStamp - tap.time < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30) {
-      tap = null;
-      lastTouchToggle = performance.now();
-      togglePreview();
-    } else {
-      tap = {time:e.timeStamp,x:e.clientX,y:e.clientY};
-    }
   });
 }
 function startTrailer() {
@@ -188,7 +171,6 @@ function startTrailer() {
     sound.title = label;
   };
   const start = () => trailer.play().catch(()=>{});
-  trailer.addEventListener('click', () => {if (trailer.paused) start();});
   trailer.addEventListener('volumechange', update);
   sound.addEventListener('click', () => {
     trailer.muted = !trailer.muted;
