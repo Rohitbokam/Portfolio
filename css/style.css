@@ -310,3 +310,40 @@ nav a{flex-shrink:0}
 .trailer-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ffffff74;border-radius:50%;background:#0c0e13ed;color:#fff;cursor:pointer}
 .trailer-controls button:hover{background:#232e43}
 .trailer-controls [data-muted="true"] .trailer-sound-icon,.trailer-controls [data-muted="false"] .trailer-muted-icon{display:none}
+
+/* Project details are scannable without changing the project grid. */
+#sheet .project-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 11px;color:var(--mute);font-size:.82rem;line-height:1.45;margin:15px 0}
+.project-meta span+span{border-inline-start:1px solid var(--line);padding-inline-start:11px}
+.project-case{max-width:none;padding:0;margin:24px 0 0}
+.project-case h4{font-size:1rem;letter-spacing:-.01em;margin:0 0 8px}
+.project-case dl{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg2)}
+.project-case dl>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;padding:11px 14px;align-items:baseline}
+.project-case dl>div+div{border-top:1px solid var(--line)}
+.project-case dt{font-size:.82rem;font-weight:700}
+.project-case dd{margin:0;font-size:.88rem;line-height:1.5;color:var(--mute)}
+@media (max-width:520px){.project-case dl>div{grid-template-columns:1fr;gap:3px;padding:10px 12px}}
+
+/* Mobile sections fill the screen below the fixed nav; tall sections keep
+   their natural height and can be scrolled without trapping the reader. */
+@media (max-width:720px) and (orientation:portrait){
+ main > section{
+  min-height:calc(100svh - var(--nav-offset, 76px));
+  min-height:calc(100dvh - var(--nav-offset, 76px));
+  justify-content:center;
+  scroll-snap-align:start;
+ }
+ main > .hero{min-height:100svh;min-height:100dvh}
+}
+@media (max-width:720px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+ html{scroll-snap-type:y proximity}
+}
+
+@media (max-width:720px){
+ main > section{padding-inline:clamp(20px,6vw,30px)}
+ main > section h2{line-height:1.15;margin-bottom:clamp(26px,7vw,38px)}
+ #skills h2{margin-bottom:15px}
+ main > section p,#about p,.project-card-description{line-height:1.65}
+ main > .hero h1{line-height:1.04}
+ main .it p + p{margin-top:10px}
+ #sheet .project-case dd{line-height:1.6}
+}
