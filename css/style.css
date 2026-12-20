@@ -187,7 +187,7 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
 /* Keep the compact layout for phones; restore the roomier desktop layout. */
 @media (min-width:721px) {
   main > section{padding:120px 24px}
-  main > .hero{min-height:100vh;min-height:100svh}
+  main > .hero{min-height:100vh;min-height:100svh;padding-top:120px}
   main > .contact{padding-bottom:160px}
   #about,#skills,#experience,#projects,#contact{min-height:100vh;min-height:100svh;justify-content:center}
 }
