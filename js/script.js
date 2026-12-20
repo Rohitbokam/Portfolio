@@ -102,7 +102,7 @@ let returnFocus=null;
 let expandedTrailer=null;
 function projectVideo(p) {
   if (!p.v) return '';
-  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" aria-describedby="app-trailer-enlarge-instructions" tabindex="0" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound type="button" aria-label="Unmute trailer">Sound on</button></div></div></div><div class="trailer-quality"><span id="app-trailer-enlarge-instructions"><span class="enlarge-desktop">Double-click the video to enlarge or close.</span><span class="enlarge-touch">Double-tap the video to enlarge or close.</span><span class="trailer-keyboard-hint"> Press Enter or Space to toggle.</span></span></div></section>`;
+  return `<section class="project-preview project-video" aria-labelledby="app-trailer-title"><h4 id="app-trailer-title">${p.t} app trailer</h4><div class="trailer-inline"><div class="trailer-stage"><video autoplay loop muted playsinline preload="none" width="3840" height="2160" aria-labelledby="app-trailer-title" aria-describedby="app-trailer-enlarge-instructions" tabindex="0" poster="${p.v.poster}"><source src="${p.v.src}" type="video/mp4"><a href="${p.v.src}">Open the ${p.t} trailer</a></video><div class="trailer-controls" role="group" aria-label="Trailer controls"><button data-trailer-sound data-muted="true" type="button" aria-label="Unmute trailer" title="Unmute trailer"><svg class="trailer-muted-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm6 5 4 4m0-4-4 4"/></svg><svg class="trailer-sound-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div></div></div><div class="trailer-quality"><span id="app-trailer-enlarge-instructions"><span class="enlarge-desktop">Double-click the video to enlarge or close.</span><span class="enlarge-touch">Double-tap the video to enlarge or close.</span><span class="trailer-keyboard-hint"> Press Enter or Space to toggle.</span></span></div></section>`;
 }
 function wireTrailerExpansion(stage, trailer, start) {
   const holder = stage.parentElement;
@@ -182,17 +182,13 @@ function startTrailer() {
   const trailer = stage.querySelector('video');
   const sound = stage.querySelector('[data-trailer-sound]');
   const update = () => {
-    sound.textContent = trailer.muted ? 'Sound on' : 'Mute';
-    sound.setAttribute('aria-label', trailer.muted ? 'Unmute trailer' : 'Mute trailer');
+    const label = trailer.muted ? 'Unmute trailer' : 'Mute trailer';
+    sound.dataset.muted = String(trailer.muted);
+    sound.setAttribute('aria-label',label);
+    sound.title = label;
   };
-  const start = () => trailer.play().then(() => stage.classList.remove('needs-play'), () => {
-    stage.classList.add('needs-play');
-    update();
-  });
-  trailer.addEventListener('click', () => {
-    stage.classList.toggle('show-controls');
-    if (trailer.paused) start();
-  });
+  const start = () => trailer.play().catch(()=>{});
+  trailer.addEventListener('click', () => {if (trailer.paused) start();});
   trailer.addEventListener('volumechange', update);
   sound.addEventListener('click', () => {
     trailer.muted = !trailer.muted;

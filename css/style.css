@@ -170,11 +170,6 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
 
 /* Keep the trailers clean, with playback controls on interaction only. */
 .trailer-stage{position:relative;border-radius:12px}
-.trailer-controls{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity 120ms linear}
-.trailer-controls button{min-height:44px;padding:6px 12px;border:1px solid #ffffff50;border-radius:999px;background:#0c0e13ee;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
-.trailer-stage:focus-within .trailer-controls,.trailer-stage.show-controls .trailer-controls,.trailer-stage.needs-play .trailer-controls{opacity:1;pointer-events:auto}
-@media (hover:hover){.trailer-stage:hover .trailer-controls{opacity:1;pointer-events:auto}}
-@media (prefers-reduced-motion:reduce){.trailer-controls{transition:none}}
 
 /* Keep the compact layout for phones; restore the roomier desktop layout. */
 @media (min-width:721px) {
@@ -296,3 +291,22 @@ nav a{flex-shrink:0}
 .trailer-inline video{cursor:zoom-in}
 .trailer-lightbox video{cursor:zoom-out}
 .trailer-keyboard-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* More room between mobile sections, without changing desktop. */
+@media (max-width:720px){
+ main > section{padding-block:clamp(64px,13vw,84px)}
+ main > .hero{min-height:82svh;padding-top:100px}
+ main > .contact{padding-bottom:88px}
+ #skills .skills-grid{row-gap:13px}
+ #sheet .project-preview{margin-top:30px}
+ #sheet .trailer-quality{margin-top:14px}
+}
+@media (max-width:720px) and (max-height:520px) and (orientation:landscape){
+ main > .hero{min-height:auto;padding-top:96px}
+}
+
+/* The speaker is the only player control, always visible. */
+.trailer-controls{position:absolute;right:8px;bottom:8px;display:grid;place-items:center}
+.trailer-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ffffff74;border-radius:50%;background:#0c0e13ed;color:#fff;cursor:pointer}
+.trailer-controls button:hover{background:#232e43}
+.trailer-controls [data-muted="true"] .trailer-sound-icon,.trailer-controls [data-muted="false"] .trailer-muted-icon{display:none}
