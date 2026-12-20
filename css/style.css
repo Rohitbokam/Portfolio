@@ -133,7 +133,6 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
 .demo-grid figcaption{color:var(--mute);font-size:.82rem;margin:7px 0 0;line-height:1.4}
 #sheet .project-note{font-size:.86rem;margin-top:16px}
 @media(max-width:360px){.demo-grid.portrait{grid-template-columns:1fr}}
-.featured-tag{margin-left:8px}
 .project-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111623;border:1px solid var(--line);border-radius:12px}
 .trailer-quality{display:flex;align-items:center;gap:14px;margin:10px 0 0;font-size:.8rem;color:var(--mute)}
 .trailer-quality a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
