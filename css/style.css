@@ -148,3 +148,18 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
 .sc>.wbtn{margin-top:auto;align-self:flex-start}
 .sc>.bar:last-of-type{margin-bottom:20px}
 .sc .bar{grid-template-columns:96px 1fr 84px;gap:8px}
+
+.demo-hint{display:block;color:var(--mute);font-size:.8rem;margin-top:14px}
+.project-links{display:flex;flex-wrap:wrap;gap:10px}
+.project-links:empty{display:none}
+.project-preview{margin-top:26px}
+.project-preview h4{font-size:1rem;margin:0 0 12px}
+.demo-grid{display:grid;gap:16px}
+.demo-grid.portrait{grid-template-columns:repeat(2,minmax(0,1fr))}
+.demo-grid figure{margin:0;min-width:0}
+.demo-grid a{display:block}
+.demo-grid a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:12px}
+.demo-grid img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2);box-sizing:border-box}
+.demo-grid figcaption{color:var(--mute);font-size:.82rem;margin:7px 0 0;line-height:1.4}
+#sheet .project-note{font-size:.86rem;margin-top:16px}
+@media(max-width:360px){.demo-grid.portrait{grid-template-columns:1fr}}
