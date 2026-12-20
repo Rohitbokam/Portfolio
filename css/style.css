@@ -106,7 +106,6 @@ h1 .gr{background:linear-gradient(100deg,var(--ink) 20%,var(--amber) 45%,var(--b
 @media(max-width:720px){#gl{opacity:.5}}
 #orb{opacity:.45}
 .sk span{font-size:15px;padding:8px 14px}.sk{margin-top:14px;gap:8px}
-#wash,@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) }
 
 /* responsive: all screen sizes */
 html{overflow-x:clip}
@@ -166,3 +165,21 @@ nav a{white-space:nowrap;min-height:38px;display:flex;align-items:center}
 .project-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111623;border:1px solid var(--line);border-radius:12px}
 .trailer-quality{display:flex;align-items:center;gap:14px;margin:10px 0 0;font-size:.8rem;color:var(--mute)}
 .trailer-quality a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+
+/* Explicit theme choices update native controls as well as the page. */
+:root{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light}}
+.theme-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;min-height:42px;border:0;border-radius:999px;background:var(--line);color:var(--ink);font:600 13px Inter,system-ui,sans-serif;padding:6px 11px}
+.theme-switch[hidden]{display:none}
+.theme-switch svg{width:18px;height:18px;flex:none}
+.theme-switch[data-next="light"] .theme-moon,.theme-switch[data-next="dark"] .theme-sun{display:none}
+@media (max-width:610px){#theme-label{display:none}.theme-switch{padding:0}}
+@media (max-width:380px){nav{gap:0}nav a{padding:7px 5px;font-size:11.5px}}
+
+/* Keep the theme control separate from the section links. */
+.theme-switch{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:20;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.theme-switch:hover{background:var(--bg2)}
+@media (max-width:720px){#theme-label{display:none}.theme-switch{padding:0;right:max(8px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}}
+@media (max-width:590px){nav{left:8px;right:54px;width:max-content;max-width:calc(100% - 62px);margin-inline:auto;transform:none}}
+@media (max-width:350px){nav a{padding-inline:4px;font-size:11px}}

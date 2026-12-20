@@ -72,3 +72,28 @@ gh.addEventListener('pointermove',e=>{if(!dragging)return;let y=e.clientY-sy;if(
  sv=(e.clientY-ly)/Math.max(1,e.timeStamp-lt);ly=e.clientY;lt=e.timeStamp;sp.x=y;sh.style.transform=`translateY(${y}px)`;});
 const end=()=>{if(!dragging)return;dragging=false;const y=sp.x;if(y>120||sv>.6)hide(sv*1000);else{open=true;sp.to(0,sv*1000)}};
 gh.addEventListener('pointerup',end);gh.addEventListener('pointercancel',end);$('.x').addEventListener('click',()=>hide());
+
+/* Theme follows the device until the visitor chooses a mode. */
+{
+  const root = document.documentElement;
+  const control = $('#theme-switch');
+  const label = $('#theme-label');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const current = () => root.dataset.theme || (system.matches ? 'dark' : 'light');
+  const next = () => current() === 'dark' ? 'light' : 'dark';
+  const update = () => {
+    const mode = next();
+    control.dataset.next = mode;
+    label.textContent = mode === 'light' ? 'Light' : 'Dark';
+    control.setAttribute('aria-label', 'Switch to ' + mode + ' theme');
+    control.title = 'Switch to ' + mode + ' theme';
+  };
+  control.addEventListener('click', () => {
+    root.dataset.theme = next();
+    try { localStorage.setItem('portfolio-theme', root.dataset.theme); } catch {}
+    update();
+  });
+  system.addEventListener?.('change', update);
+  update();
+  control.hidden = false;
+}
